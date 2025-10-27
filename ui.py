@@ -403,33 +403,26 @@ class GradebookUI:
         for student in self.gradebook.students.values():
             final_grade = self.gradebook.compute_final_grade(student.student_id)
             gpa = self.gradebook.compute_student_gpa(student.student_id)
-            grade_points_avg = self.gradebook.compute_student_grade_point_average(student.student_id)
             classification = self.gradebook.get_student_classification(student.student_id)
             
-            # Get letter grade
-            letter_grade = self._percentage_to_letter_grade(final_grade)
+            # Get letter grade for final grade only
+            letter_grade = student._percentage_to_letter_grade(final_grade)
             
             lines.append(f"Student: {student.name} ({student.student_id})")
             lines.append(f"   Final Grade: {final_grade:.2f}% ({letter_grade})")
             lines.append(f"   GPA: {gpa:.2f}")
-            lines.append(f"   Average Grade Points: {grade_points_avg:.2f}")
             lines.append(f"   Classification: {classification}")
             
-            # Show individual assignment grades with letter grades AND GRADE POINTS
+            # Show individual assignment grades WITHOUT letter grades
             if student.grades:
                 lines.append("   Assignment Grades:")
                 for assignment, grade in student.grades.items():
-                    assignment_letter = student.get_assignment_letter_grade(assignment)
-                    grade_points = student.get_assignment_grade_points(assignment)
-                    lines.append(f"     - {assignment}: {grade}% ({assignment_letter}) - {grade_points:.1f} grade points")
+                    lines.append(f"     - {assignment}: {grade}%")
             lines.append("-" * 50 + "\n")
         
-        # CLASS AVERAGES
+        # CLASS AVERAGE - NO LETTER GRADE
         if len(self.gradebook.students) > 0:
-            # Calculate class averages
-            final_grades = [self.gradebook.compute_final_grade(sid) for sid in self.gradebook.students.keys()]
-            class_avg_grade = sum(final_grades) / len(final_grades)
-           
+            class_avg_grade = self.gradebook.class_average()
             
             lines.append("CLASS SUMMARY")
             lines.append("="*50)

@@ -45,13 +45,6 @@ class Gradebook:
         student = self.students[student_id]
         return student.calculate_gpa(self.assignments)
 
-    def compute_student_grade_point_average(self, student_id):
-        """Calculate average grade points for a student"""
-        if student_id not in self.students:
-            return 0.0
-        student = self.students[student_id]
-        return student.calculate_grade_point_average(self.assignments)
-
     def get_student_classification(self, student_id):
         """Get classification for a student"""
         if student_id not in self.students:
@@ -69,11 +62,10 @@ class Gradebook:
             total += self.compute_final_grade(student.student_id)
         return total / len(self.students)
 
-
     def export_to_csv(self, filename="gradebook_report.csv"):
         with open(filename, "w", newline="") as file:
             writer = csv.writer(file)
-            headers = ["Student ID", "Name"] + list(self.assignments.keys()) + ["Final Grade", "GPA", "Grade Points", "Classification"]
+            headers = ["Student ID", "Name"] + list(self.assignments.keys()) + ["Final Grade", "GPA", "Classification"]
             writer.writerow(headers)
 
             for student in self.students.values():
@@ -82,10 +74,8 @@ class Gradebook:
                     row.append(student.grades.get(assignment, "N/A"))
                 final_grade = self.compute_final_grade(student.student_id)
                 gpa = self.compute_student_gpa(student.student_id)
-                grade_points = self.compute_student_grade_point_average(student.student_id)
                 classification = self.get_student_classification(student.student_id)
                 row.append(f"{final_grade:.2f}%")
                 row.append(f"{gpa:.2f}")
-                row.append(f"{grade_points:.2f}")
                 row.append(classification)
                 writer.writerow(row)

@@ -2,14 +2,13 @@ import re
 
 class Student:
     def __init__(self, name, student_id):
-        # Validate student ID format 
+        # Validate student ID format (letters/numbers, 3-10 chars)
         if not self.is_valid_student_id(student_id):
             raise ValueError(f"Invalid student ID format: {student_id}. Use letters and numbers (3-10 characters).")
         
         self.student_id = student_id
         self.name = name
         self.grades = {}  # {assignment_name: grade}
-        self.grade_points = {}  # {assignment_name: grade_points}
 
     def is_valid_student_id(self, student_id):
         """Validate student ID using regex - allows letters, numbers, hyphens, underscores"""
@@ -18,16 +17,6 @@ class Student:
 
     def add_grade(self, assignment_name, grade):
         self.grades[assignment_name] = grade
-        # Calculate grade points for this assignment
-        self.grade_points[assignment_name] = self._percentage_to_grade_points(grade)
-
-    def _percentage_to_grade_points(self, percentage):
-        """Convert percentage to grade points using the specified scale"""
-        if percentage >= 70: return 5.0    # A
-        elif percentage >= 60: return 4.0  # B
-        elif percentage >= 50: return 3.0  # C
-        elif percentage >= 45: return 2.0  # D
-        else: return 0.0                   # F
 
     def _percentage_to_letter_grade(self, percentage):
         """Convert percentage to letter grade using specified scale"""
@@ -38,12 +27,26 @@ class Student:
         else: return "F"
 
     def _percentage_to_gpa(self, percentage):
-        """Convert percentage to GPA using specified scale"""
-        if percentage >= 70: return 4.50  # First Class (4.50-5.00)
-        elif percentage >= 60: return 3.50  # Second Class Upper (3.50-4.49)
-        elif percentage >= 50: return 2.50  # Second Class Lower (2.50-3.49)
-        elif percentage >= 45: return 1.50  # Third Class (1.50-2.49)
-        else: return 0.00  # Fail (0.00-1.49)
+        """Convert percentage to GPA using PROPORTIONAL calculation within ranges"""
+        if percentage >= 70: 
+            # A range: 70-100% maps to 4.50-5.00 GPA
+            return 4.50 + ((percentage - 70) / 30) * 0.50
+            
+        elif percentage >= 60: 
+            # B range: 60-69% maps to 3.50-4.49 GPA
+            return 3.50 + ((percentage - 60) / 10) * 0.99
+            
+        elif percentage >= 50: 
+            # C range: 50-59% maps to 2.50-3.49 GPA
+            return 2.50 + ((percentage - 50) / 10) * 0.99
+            
+        elif percentage >= 45: 
+            # D range: 45-49% maps to 1.50-2.49 GPA
+            return 1.50 + ((percentage - 45) / 5) * 0.99
+            
+        else: 
+            # F range: 0-44% maps to 0.00-1.49 GPA
+            return (percentage / 45) * 1.49
 
     def calculate_weighted_average(self, assignments):
         total = 0
@@ -59,30 +62,6 @@ class Student:
         """Calculate GPA based on the weighted average"""
         weighted_avg = self.calculate_weighted_average(assignments)
         return self._percentage_to_gpa(weighted_avg)
-
-    def calculate_grade_point_average(self, assignments):
-        """Calculate average grade points across all assignments"""
-        if not self.grades:
-            return 0.0
-            
-        total_grade_points = 0
-        count = 0
-        
-        for assignment_name, grade in self.grades.items():
-            if assignment_name in assignments:
-                total_grade_points += self.grade_points[assignment_name]
-                count += 1
-        
-        return total_grade_points / count if count > 0 else 0.0
-
-    def get_assignment_grade_points(self, assignment_name):
-        """Get grade points for a specific assignment"""
-        return self.grade_points.get(assignment_name, 0.0)
-
-    def get_assignment_letter_grade(self, assignment_name):
-        """Get letter grade for a specific assignment"""
-        grade = self.grades.get(assignment_name, 0)
-        return self._percentage_to_letter_grade(grade)
 
     def get_classification(self, gpa):
         """Get classification based on GPA"""
